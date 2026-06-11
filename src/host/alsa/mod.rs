@@ -1106,11 +1106,9 @@ fn stream_timestamp_fallback(
 // https://fossies.org/linux/alsa-lib/test/audio_time.c
 #[inline]
 fn timespec_to_nanos(ts: libc::timespec) -> i64 {
-    let nanos = ts.tv_sec * 1_000_000_000 + ts.tv_nsec;
-    #[cfg(target_pointer_width = "64")]
-    return nanos;
-    #[cfg(not(target_pointer_width = "64"))]
-    return nanos.into();
+    // `as i64` keeps this correct on 32-bit targets built with 64-bit time_t,
+    // where tv_sec is i64 and tv_nsec is i32 (matches the fix in cpal 0.18).
+    ts.tv_sec as i64 * 1_000_000_000 + ts.tv_nsec as i64
 }
 
 // Adapted from `timediff` here:
